@@ -34,6 +34,12 @@ export const DEFAULTS = {
   flashTint: [1, 0.95, 0.85],
   vig: 0,               // vignette amount
   vigStart: 0.55,       // where vignette begins (0 centre .. 1 corner)
+
+  // clean matte tone (used by MUTE; identity by default so other presets are untouched)
+  toneLift: 0,          // flat black lift + gain applied after grade: col = toneLift + col * hiRoll
+  hiRoll: 1,            // highlight roll-off scale
+  blueTint: 1,          // blue channel multiplier after tone
+  dither: 1,            // sub-LSB dither against banding (0 = off)
 };
 
 export const PRESETS = [
@@ -228,6 +234,24 @@ export const PRESETS = [
       grainSize: 1.2,
       vig: 0.34,
       vigStart: 0.5,
+    },
+  },
+  {
+    id: 'MUTE',
+    name: 'MUTE',
+    sub: '무채색의 정석',
+    hint: '그레인 0 · 깨끗한 무채색',
+    icon: 'mute',
+    params: {
+      // ×0.70 exposure, gamma 1.18, 0.055 + arr*(0.90-0.055), sat 28%, blue ×1.02
+      exposure: -0.5145731728,
+      gamma: 1.18,
+      sat: 0.28,
+      toneLift: 0.055,
+      hiRoll: 0.845,
+      blueTint: 1.02,
+      // 완전 깨끗한 광학 화질: grain · noise · soft · bloom · ca · ghost · scan · vig · fade · flash 모두 0
+      dither: 0,
     },
   },
 ];

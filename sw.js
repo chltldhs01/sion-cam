@@ -1,5 +1,5 @@
 /* sion-cam · offline service worker */
-const VERSION = 'sioncam-v1';
+const VERSION = 'sioncam-v2';
 const SHELL = [
   './',
   './index.html',

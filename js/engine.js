@@ -99,6 +99,10 @@ uniform float uFlash;
 uniform vec3 uFlashTint;
 uniform float uFade;
 uniform vec3 uFadeColor;
+uniform float uToneLift;
+uniform float uHiRoll;
+uniform float uBlueTint;
+uniform float uDither;
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
@@ -174,6 +178,11 @@ void main() {
   // 8. matte black lift
   col = uLift + col * (1.0 - uLift);
 
+  // 8b. clean matte tone (MUTE): affine lift + muted highlight roll-off, then blue tint
+  //     identity for every other preset (toneLift 0, hiRoll 1, blueTint 1)
+  col = uToneLift + col * uHiRoll;
+  col.b *= uBlueTint;
+
   // 9. bloom / halation (screen blend)
   if (uBloomAmt > 0.0001) {
     vec3 bl = texture2D(uBloom, uv).rgb * uBloomTint * uBloomAmt * exp2(uExposure) * uGain;
@@ -211,8 +220,8 @@ void main() {
   // 14. intensity: blend graded result with untouched source
   col = mix(raw, col, clamp(uMix, 0.0, 1.0));
 
-  // ordered-ish dither against banding
-  col += (hash21(gl_FragCoord.xy + 7.0) - 0.5) / 255.0;
+  // ordered-ish dither against banding (uDither 0 = none, e.g. MUTE's noise-free look)
+  col += (hash21(gl_FragCoord.xy + 7.0) - 0.5) * uDither / 255.0;
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
@@ -495,6 +504,10 @@ export class FilmEngine {
     gl.uniform3fv(u.uFlashTint, p.flashTint);
     gl.uniform1f(u.uFade, p.fade);
     gl.uniform3fv(u.uFadeColor, p.fadeColor);
+    gl.uniform1f(u.uToneLift, p.toneLift);
+    gl.uniform1f(u.uHiRoll, p.hiRoll);
+    gl.uniform1f(u.uBlueTint, p.blueTint);
+    gl.uniform1f(u.uDither, p.dither);
 
     drawQuad();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
